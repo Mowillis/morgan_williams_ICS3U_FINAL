@@ -6,8 +6,6 @@ from PyQt6.QtCore import (Qt)
 
 api_key = "b9ad82f380064653e50a1e7040366bb4"
 
-base_url = "https://api.openweathermap.org/data/4.0/weather"
-
 #main program
 class InputWindow(QWidget):
 
@@ -99,9 +97,60 @@ class InputWindow(QWidget):
     self.setLayout(layout)
 
   def process_input(self):
-    #Retrieve text using .text()
-    user_text = self.city_input.text()
-    self.result_label.setText(f"You typed: {user_text}")
+    #Get city entered by user
+    city = self.city_input.text().strip()
+
+    #Check if search box is empty
+    if city == "":
+      self.result_label.setText("Please enter a city!")
+      return
+
+    #OpenWeatherApp URL
+    url = "https://api.openweathermap.org/data/2.5/weather"
+
+    #Perameters
+    perameters = {
+      "q" : city,
+      "appid" : api_key,
+      "units" : "metric"
+    }
+
+    try:
+      #Request Weather information
+      response = requests.get(url, params=perameters, timeout=10)
+
+      #check if city exists
+      if response.status_code == 404:
+        self.result_label.setText("City not found!")
+
+        #Check if api key exists
+        if response.status_code == 401:
+          self.result_label.setText("Api key does not exist")
+
+      response.raise_for_status()
+
+      #convert response to python data
+      data = response.json()
+
+      #retrive Weather info
+      temperature = data["main"]["temp"]
+      description = data["weather"][0]["description"]
+      humidity = data["main"]["humidity"]
+      wind_speed = data["wind"]["speed"]
+
+      #display information
+      self.temperature.setText(f"{temperature:.1f}°C")
+
+      self.description.setText(description.title())
+
+      self.result_label.setText(
+        f"{humidity}% Humidity | "
+        #api returns speed in meters per second so * 3.6 turns it to Km/h
+        f"{wind_speed * 3.6:.1f} km/h"
+      )
+
+    except requests.exceptions.RequestException:
+      self.result_label.setText("Unable to retrive weather!")
 
 
 if __name__ == "__main__":
