@@ -26,6 +26,9 @@ class InputWindow(QWidget):
     search_button.setFixedHeight(40)
     search_button.setFixedWidth(100)
 
+    #Searches when button is pressed
+    search_button.clicked.connect(self.process_input)
+
     #Trigger submission when the user presses Enter
     self.city_input.returnPressed.connect(self.process_input)
 
@@ -40,6 +43,10 @@ class InputWindow(QWidget):
     self.description = QLabel("Search for a city")
     self.description.setAlignment(Qt.AlignmentFlag.AlignCenter)
     self.description.setStyleSheet("font-size; 20px;")
+
+    self.feels_like_label = QLabel("Feels Like: --°C")
+
+    self.high_low_label = QLabel("High: --°C | Low: --°C")
 
     #window apperance
     self.setStyleSheet("""
@@ -91,6 +98,8 @@ class InputWindow(QWidget):
     layout.addWidget(self.description)
     layout.addSpacing(20)
     layout.addWidget(self.result_label)
+    layout.addWidget(self.feels_like_label)
+    layout.addWidget(self.high_low_label)
 
     layout.setContentsMargins(35, 30, 35, 30)
     layout.setSpacing(15)
@@ -137,6 +146,9 @@ class InputWindow(QWidget):
       description = data["weather"][0]["description"]
       humidity = data["main"]["humidity"]
       wind_speed = data["wind"]["speed"]
+      feels_like = data["main"]["feels_like"]
+      temp_max = data["main"]["temp_max"]
+      temp_min = data["main"]["temp_min"]
 
       #display information
       self.temperature.setText(f"{temperature:.1f}°C")
@@ -148,6 +160,9 @@ class InputWindow(QWidget):
         #api returns speed in meters per second so * 3.6 turns it to Km/h
         f"{wind_speed * 3.6:.1f} km/h"
       )
+
+      self.feels_like_label.setText(f"Feels like: {feels_like:.1f}°C")
+      self.high_low_label.setText(f"High: {temp_max:.1f}°C | Low: {temp_min:.1f}°C")
 
     except requests.exceptions.RequestException:
       self.result_label.setText("Unable to retrive weather!")
