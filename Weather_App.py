@@ -37,12 +37,12 @@ class InputWindow(QWidget):
     #Temperature
     self.temperature = QLabel("--°C")
     self.temperature.setAlignment(Qt.AlignmentFlag.AlignCenter)
-    self.temperature.setStyleSheet("font-size; 55px; font-weight: bold;")
+    self.temperature.setStyleSheet("font-size: 55px; font-weight: bold;")
 
     #Weather description
     self.description = QLabel("Search for a city")
     self.description.setAlignment(Qt.AlignmentFlag.AlignCenter)
-    self.description.setStyleSheet("font-size; 20px;")
+    self.description.setStyleSheet("font-size: 20px;")
 
     self.feels_like_label = QLabel("Feels Like: --°C")
 
@@ -61,7 +61,7 @@ class InputWindow(QWidget):
         border: 1px solid #526985;
         border-radius: 8px;
         padding: 10px;
-        font-size 15px;
+        font-size: 15px;
 }
       QPushButton {
         background-color: #3986FD
